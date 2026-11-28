@@ -96,19 +96,30 @@ function KataRender({
   titik,
   blokTerang,
   blokGelap,
+  kecil,
 }: {
   kata: string;
   mulai: number; // detik
   titik: string;
   blokTerang: string;
   blokGelap: string;
+  // Huruf yang dirender lebih kecil (percobaan user 28 Nov 2026:
+  // "S" pada LABS). fontSize 0,8em pada pembungkus huruf
+  // mengecilkan ketiga lapisannya sekaligus (titik + balok +
+  // karakter semuanya berukuran em); garis dasarnya tetap
+  // sejajar huruf lain sehingga alas kata tidak berubah.
+  kecil?: string;
 }) {
   return (
     <>
       {kata.split("").map((h, i) => {
         const delay = `${mulai + i * 0.05}s`;
         return (
-          <span key={i} className="relative inline-block">
+          <span
+            key={i}
+            className="relative inline-block"
+            style={kecil?.includes(h) ? { fontSize: "0.8em" } : undefined}
+          >
             <span className="labs-char" style={{ animationDelay: delay }}>
               {h}
             </span>
@@ -635,6 +646,7 @@ export default function LabsBody() {
           <p ref={refL} className="m-0 text-[1em] leading-none font-bold tracking-[0.02em] text-accent2">
             <KataRender
               kata="LABS"
+              kecil="S"
               mulai={4.6}
               titik="rgba(0,187,162,0.95)"
               blokTerang="#00BBA2"
