@@ -75,12 +75,18 @@ export const ANIM_CSS = `
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 5.25s both; }
-.labs-runtuh-grup { animation: labsRuntuh 1.5s cubic-bezier(0.55, 0, 0.85, 0.36) both; }
+.labs-runtuh-grup { animation: labsRuntuh 0.7s cubic-bezier(0.55, 0, 0.85, 0.36) 0.8s both; }
 @keyframes labsRuntuh {
   0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
   55% { opacity: 1; }
   100% { transform: scale(0.02) rotate(10deg); opacity: 0; filter: brightness(2.4); }
 }
+.labs-logo-balik .el-a { animation: gcBalikA 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) both; }
+.labs-logo-balik .el-b { animation: gcBalikB 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) 0.08s both; }
+.labs-logo-balik .el-c { animation: gcBalikC 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) 0.16s both; }
+@keyframes gcBalikA { from { transform: none; opacity: 1; } to { transform: translateY(234px) scale(0.35); opacity: 0; } }
+@keyframes gcBalikB { from { transform: none; opacity: 1; } to { transform: translate(202px, -91px) scale(0.35); opacity: 0; } }
+@keyframes gcBalikC { from { transform: none; opacity: 1; } to { transform: translate(-186px, -81px) scale(0.35); opacity: 0; } }
 @keyframes labsBtnIn {
   0% { opacity: 0; transform: translateY(10px); pointer-events: none; }
   99% { pointer-events: none; }
@@ -785,7 +791,7 @@ export default function LabsBody() {
             viewBox="99 228 1402 1235"
             role="img"
             aria-label="Logo Amamiya"
-            className="labs-logo-pusat absolute -top-[0.108em] -left-[0.108em] block h-[2.215em] w-[2.515em] max-w-none"
+            className={`labs-logo-pusat absolute -top-[0.108em] -left-[0.108em] block h-[2.215em] w-[2.515em] max-w-none${runtuh ? " labs-logo-balik" : ""}`}
           >
             <linearGradient id="lg0" gradientUnits="userSpaceOnUse" x1="797" y1="316" x2="797" y2="1028">
               <stop offset="0" stopColor="#00ffaa" />
