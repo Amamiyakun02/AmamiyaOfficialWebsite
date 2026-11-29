@@ -557,8 +557,14 @@ export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
       if (!svg) return;
       const r = svg.getBoundingClientRect();
       const k = cv.getBoundingClientRect();
-      tx = r.left + r.width / 2 - k.left;
-      ty = r.top + r.height / 2 - k.top;
+      // Pusat VISUAL emblem, bukan pusat kotaknya: centroid
+      // segitiga yang dibentuk tiga lubang segitiga elemen logo
+      // = titik (798, 1027) pada koordinat path, yaitu
+      // -0,0014 x lebar dan +0,147 x tinggi dari pusat kotak
+      // SVG (terukur dari data path; di titik inilah mata
+      // membaca "tengah logo" — temuan user 29 Nov 2026).
+      tx = r.left + r.width / 2 - k.left - 0.0014 * r.width;
+      ty = r.top + r.height / 2 - k.top + 0.147 * r.height;
     };
     const bingkaiRuntuh = () => {
       if (berhenti) return;
@@ -837,7 +843,10 @@ export default function LabsBody() {
           if (grup && logo) {
             const g = grup.getBoundingClientRect();
             const l = logo.getBoundingClientRect();
-            grup.style.transformOrigin = `${(l.left + l.width / 2 - g.left).toFixed(1)}px ${(l.top + l.height / 2 - g.top).toFixed(1)}px`;
+            // Titik tuju = pusat visual emblem: pusat pembungkus
+            // logo + 0,1625 x tingginya ke bawah (lihat ukurTarget
+            // di LabsLedakan — titik yang sama).
+            grup.style.transformOrigin = `${(l.left + l.width / 2 - g.left).toFixed(1)}px ${(l.top + l.height / 2 - g.top + 0.1625 * l.height).toFixed(1)}px`;
           }
           setRuntuh(true);
           runtuhRef.current = performance.now();

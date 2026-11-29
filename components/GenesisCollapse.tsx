@@ -16,9 +16,9 @@ const GC_CSS = `
 .gc-logo-balik .el-a { animation: gcBalikA 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) both; }
 .gc-logo-balik .el-b { animation: gcBalikB 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) 0.08s both; }
 .gc-logo-balik .el-c { animation: gcBalikC 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) 0.16s both; }
-@keyframes gcBalikA { from { transform: none; opacity: 1; } to { transform: translateY(208px) scale(0.35); opacity: 0; } }
-@keyframes gcBalikB { from { transform: none; opacity: 1; } to { transform: translate(202px, -117px) scale(0.35); opacity: 0; } }
-@keyframes gcBalikC { from { transform: none; opacity: 1; } to { transform: translate(-186px, -107px) scale(0.35); opacity: 0; } }
+@keyframes gcBalikA { from { transform: none; opacity: 1; } to { transform: translateY(234px) scale(0.35); opacity: 0; } }
+@keyframes gcBalikB { from { transform: none; opacity: 1; } to { transform: translate(202px, -91px) scale(0.35); opacity: 0; } }
+@keyframes gcBalikC { from { transform: none; opacity: 1; } to { transform: translate(-186px, -81px) scale(0.35); opacity: 0; } }
 .gc-runtuh-grup { animation: labsRuntuh 0.7s cubic-bezier(0.55, 0, 0.85, 0.36) 0.8s both; }
 `;
 
@@ -49,6 +49,7 @@ export default function GenesisCollapse() {
   const [label, setLabel] = useState(FASE_LABEL[0][1]);
   const runtuhRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const refGrup = useRef<HTMLDivElement>(null);
 
   const jadwal = (fn: () => void, ms: number) => {
     timerRef.current.push(setTimeout(fn, ms));
@@ -87,6 +88,15 @@ export default function GenesisCollapse() {
       setSiklus((s) => s + 1);
       return;
     }
+    // Grup menyusut ke pusat visual emblem — titik yang sama
+    // dengan titik singularitas kanvas (lihat ukurTarget).
+    const grup = refGrup.current;
+    const svg = grup?.querySelector("svg.labs-logo-pusat");
+    if (grup && svg) {
+      const g = grup.getBoundingClientRect();
+      const r = svg.getBoundingClientRect();
+      grup.style.transformOrigin = `${(r.left + r.width / 2 - g.left - 0.0014 * r.width).toFixed(1)}px ${(r.top + r.height / 2 - g.top + 0.147 * r.height).toFixed(1)}px`;
+    }
     setRuntuh(true);
     setLabel("Big Crunch — semesta runtuh kembali ke singularitas");
     runtuhRef.current = performance.now();
@@ -118,6 +128,7 @@ export default function GenesisCollapse() {
         <style>{GC_CSS}</style>
         <LabsLedakan key={`cv-${siklus}`} runtuhRef={runtuhRef} />
         <div
+          ref={refGrup}
           key={`lk-${siklus}`}
           className={`relative flex flex-col items-center${runtuh ? " gc-runtuh-grup" : ""}`}
         >
