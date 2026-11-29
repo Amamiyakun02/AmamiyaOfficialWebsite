@@ -45,7 +45,7 @@ import { useLang } from "@/lib/i18n";
 // x 2.215em digeser -0.108em menelan bantalan crop, menyisakan
 // emblem tepat 2.3em x 2em.
 
-const ANIM_CSS = `
+export const ANIM_CSS = `
 .labs-logo-el { transform-box: fill-box; transform-origin: center; }
 .labs-logo-pusat .el-a { animation: labsPusatA 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .labs-logo-pusat .el-b { animation: labsPusatB 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
@@ -97,7 +97,7 @@ const ANIM_CSS = `
 // Satu kata yang hurufnya di-render satu per satu ala judul
 // halaman utama: tiga lapisan (titik, balok, karakter) berbagi
 // jeda yang sama per huruf — mulai + i x 50 mdtk.
-function KataRender({
+export function KataRender({
   kata,
   mulai,
   titik,
@@ -282,7 +282,7 @@ type Bintang = {
   warna: string;
 };
 
-function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
+export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -305,8 +305,8 @@ function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
     const hash = (r: number, c: number) =>
       ((r * 73856093) ^ (c * 19349663)) >>> 0;
     const setup = () => {
-      W = window.innerWidth;
-      H = window.innerHeight;
+      W = cv.clientWidth || window.innerWidth;
+      H = cv.clientHeight || window.innerHeight;
       cv.width = Math.round(W * DPR);
       cv.height = Math.round(H * DPR);
       cols = Math.max(12, Math.round(W / 38));

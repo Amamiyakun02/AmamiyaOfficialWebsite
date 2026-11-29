@@ -15,6 +15,7 @@ import { useLang } from "@/lib/i18n";
 // samping wordmark. Eksperimen baru cukup tambah satu baris.
 const EXP_TITLES: Record<string, string> = {
   "/lab/logo": "Logo Lab",
+  "/lab/genesis-collapse": "Genesis & Collapse",
 };
 
 export default function LabHeader() {

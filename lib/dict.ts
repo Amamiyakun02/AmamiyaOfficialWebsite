@@ -344,6 +344,10 @@ export const DICT = {
     en: "Playground for the Amamiya logo: size and padding previews, backgrounds, animation variants, and PNG/SVG export.",
     id: "Halaman coba-coba logo Amamiya: pratinjau ukuran dan padding, latar, varian animasi, dan ekspor PNG/SVG.",
   },
+  "labs.genesisDesc": {
+    en: "The whole Labs universe in one specimen: singularity, Big Bang, a living cosmos of nebula and stars — then the Big Crunch, and rebirth on loop.",
+    id: "Seluruh semesta Labs dalam satu spesimen: singularitas, Big Bang, semesta hidup berisi nebula dan bintang — lalu Big Crunch, dan lahir kembali berputar.",
+  },
   "labs.moreSoon": {
     en: "More experiments are brewing — this page is where they will land first.",
     id: "Eksperimen lain sedang disiapkan — halaman ini tempat mereka mendarat pertama kali.",

@@ -62,6 +62,42 @@ export default function LabHome() {
               </span>
             </Link>
 
+            {/* Eksperimen live: Genesis & Collapse */}
+            <Link
+              href="/lab/genesis-collapse"
+              className="group block rounded-2xl border border-line bg-panel p-5 no-underline transition-colors hover:border-accent2"
+            >
+              <div
+                className="flex h-[150px] items-center justify-center rounded-xl bg-ink"
+                style={{
+                  background:
+                    "radial-gradient(circle at 22% 18%, rgba(0,155,160,0.22), transparent 55%), radial-gradient(circle at 82% 88%, rgba(0,55,150,0.25), transparent 55%), #0a0a0b",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/favicon.png"
+                  alt="Logo Amamiya"
+                  className="h-[104px] w-[104px] object-contain transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <h3 className="m-0 text-[17px] font-bold text-paper">
+                  Genesis &amp; Collapse
+                </h3>
+                <span className="inline-flex flex-none items-center gap-1.5 rounded-full border border-accent2/40 px-2.5 py-1 text-[11px] font-semibold text-accent2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  {t("labs.statusLive")}
+                </span>
+              </div>
+              <p className="m-0 mt-2 text-[13.5px] leading-[1.6] text-fog">
+                {t("labs.genesisDesc")}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-accent2 transition-colors group-hover:text-accent">
+                {t("labs.open")} <ArrowUpRight size={14} />
+              </span>
+            </Link>
+
             {/* Penampung eksperimen berikutnya */}
             <div className="flex flex-col justify-center rounded-2xl border border-dashed border-line2 bg-panel/50 p-5">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line2 text-dim">
