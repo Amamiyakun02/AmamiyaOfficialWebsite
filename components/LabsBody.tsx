@@ -47,16 +47,16 @@ import { useLang } from "@/lib/i18n";
 
 export const ANIM_CSS = `
 .labs-logo-el { transform-box: fill-box; transform-origin: center; }
-.labs-logo-pusat .el-a { animation: labsPusatA 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.labs-logo-pusat .el-b { animation: labsPusatB 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
-.labs-logo-pusat .el-c { animation: labsPusatC 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+.labs-logo-pusat .el-a { animation: labsPusatA 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.labs-logo-pusat .el-b { animation: labsPusatB 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.labs-logo-pusat .el-c { animation: labsPusatC 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
 @keyframes labsPusatA { from { opacity: 0; transform: translateY(208px) scale(0.35); } to { opacity: 1; transform: none; } }
 @keyframes labsPusatB { from { opacity: 0; transform: translate(202px, -117px) scale(0.35); } to { opacity: 1; transform: none; } }
 @keyframes labsPusatC { from { opacity: 0; transform: translate(-186px, -107px) scale(0.35); } to { opacity: 1; transform: none; } }
 .labs-dots, .labs-block { position: absolute; left: 50%; top: 50%; opacity: 0; pointer-events: none; }
-.labs-dots { width: 0.6em; height: 0.46em; transform: translate(-50%, -54%); background-size: 25% 50%; animation: labsDots 0.45s ease both; }
-.labs-block { width: 0.8em; height: 0.72em; transform: translate(-50%, -52%); border-radius: 2px; animation: labsBlock 0.45s ease both; }
-.labs-char { display: inline-block; opacity: 0; animation: labsCharIn 0.45s ease both; }
+.labs-dots { width: 0.6em; height: 0.46em; transform: translate(-50%, -54%); background-size: 25% 50%; animation: labsDots 0.38s ease both; }
+.labs-block { width: 0.8em; height: 0.72em; transform: translate(-50%, -52%); border-radius: 2px; animation: labsBlock 0.38s ease both; }
+.labs-char { display: inline-block; opacity: 0; animation: labsCharIn 0.38s ease both; }
 @keyframes labsDots {
   0% { opacity: 0; transform: translate(-50%, -54%) scale(0.6); }
   12% { opacity: 1; transform: translate(-50%, -54%) scale(1); }
@@ -74,7 +74,7 @@ export const ANIM_CSS = `
   84% { opacity: 1; }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
-.labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 5.25s both; }
+.labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 4.05s both; }
 .labs-runtuh-grup { animation: labsRuntuh 0.7s cubic-bezier(0.55, 0, 0.85, 0.36) 0.8s both; }
 @keyframes labsRuntuh {
   0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
@@ -126,7 +126,7 @@ export function KataRender({
   return (
     <>
       {kata.split("").map((h, i) => {
-        const delay = `${mulai + i * 0.05}s`;
+        const delay = `${mulai + i * 0.042}s`;
         return (
           <span
             key={i}
@@ -174,7 +174,7 @@ export function KataRender({
 // radial palet logo yang sangat samar, merangkak naik ±2,4 dtk
 // lalu diam; digambar ke canvas yang sama. (2) BINTANG — ±13%
 // sel dipilih deterministik sejak awal untuk jadi bintang di
-// posisi selnya; kemunculannya digerbang T_SISA (5,0 dtk) dan
+// posisi selnya; kemunculannya digerbang T_SISA (3,9 dtk) dan
 // tersebar ±0,7 dtk antar bintang, lalu berkelip pelan.
 // Sesudah ledakan, loop rAF berhenti dan digantikan gambar
 // ulang hemat 110 mdtk (hanya nebula + bintang) yang ikut
@@ -297,13 +297,13 @@ export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-    const DUR = 900;
-    const FADE = 550;
-    const SPEED = 1200; // sebaran radial; dipercepat 28 Nov 2026 (user: expand sedikit lebih cepat)
-    const T_SING = 500; // singularitas memadat (ms)
-    const T_FLASH = 150; // kilatan awal ledakan (ms)
+    const DUR = 720;
+    const FADE = 440;
+    const SPEED = 900; // sebaran radial; dipercepat lagi 29 Nov 2026 (user: entrance lebih cepat di segala aspek)
+    const T_SING = 400; // singularitas memadat (ms)
+    const T_FLASH = 120; // kilatan awal ledakan (ms)
     const T_RUNTUH = 1400; // durasi Big Crunch saat tombol Enter ditekan
-    const T_SISA = 5000; // gerbang sisa ledakan: nebula+bintang
+    const T_SISA = 3900; // gerbang sisa ledakan: nebula+bintang
     // baru muncul sesudah logo bergeser & kata selesai di-render
     let W = 0, H = 0, CW = 0, CH = 0, cols = 0, rows = 0;
     let cx = 0, cy = 0, maxD = 1;
@@ -389,7 +389,7 @@ export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
     const bingkaiSisa = (t: number) => {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      gambarNebula(Math.min(1, Math.max(0, (t - T_SISA) / 2400)));
+      gambarNebula(Math.min(1, Math.max(0, (t - T_SISA) / 1900)));
       gambarBintang(t, t < T_SISA + 1600 ? "endap" : "kelip");
     };
 
@@ -707,8 +707,8 @@ export default function LabsBody() {
     };
     ukur();
     window.addEventListener("resize", ukur);
-    const t1 = setTimeout(() => setFase(1), 1700);
-    const t2 = setTimeout(() => setFase(2), 3050);
+    const t1 = setTimeout(() => setFase(1), 1300);
+    const t2 = setTimeout(() => setFase(2), 2350);
     return () => {
       window.removeEventListener("resize", ukur);
       clearTimeout(t1);
@@ -782,7 +782,7 @@ export default function LabsBody() {
             transition: keluar
               ? "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)"
               : fase === 2
-                ? "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)"
+                ? "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)"
                 : "none",
           }}
         >
@@ -829,7 +829,7 @@ export default function LabsBody() {
           <p ref={refA} className="m-0 text-[1em] leading-none font-extrabold tracking-[0.02em] text-paper">
             <KataRender
               kata="AMAMIYA"
-              mulai={3.75}
+              mulai={2.9}
               titik="rgba(238,238,248,0.95)"
               blokTerang="#C3D2F0"
               blokGelap="#8298C0"
@@ -839,7 +839,7 @@ export default function LabsBody() {
             <KataRender
               kata="LABS"
               kecil="S"
-              mulai={4.25}
+              mulai={3.25}
               titik="rgba(0,187,162,0.95)"
               blokTerang="#00BBA2"
               blokGelap="#00675A"

@@ -36,9 +36,9 @@ const GC_CSS = `
 // otomatis (semesta siklik / Big Bounce).
 const FASE_LABEL: [number, string][] = [
   [0, "Singularitas — semua bermula dari satu titik"],
-  [500, "Big Bang — ledakan sel serpihan logo"],
-  [1700, "Logo terakit di pusat semesta"],
-  [5000, "Semesta jadi — nebula & bintang mengendap"],
+  [400, "Big Bang — ledakan sel serpihan logo"],
+  [1300, "Logo terakit di pusat semesta"],
+  [3900, "Semesta jadi — nebula & bintang mengendap"],
 ];
 
 export default function GenesisCollapse() {
@@ -75,8 +75,8 @@ export default function GenesisCollapse() {
     }
 
     for (const [ms, teks] of FASE_LABEL.slice(1)) jadwal(() => setLabel(teks), ms);
-    jadwal(() => setFase(1), 1700);
-    jadwal(() => setHidup(true), 5000);
+    jadwal(() => setFase(1), 1300);
+    jadwal(() => setHidup(true), 3900);
     return () => {
       bersihTimer();
     };
