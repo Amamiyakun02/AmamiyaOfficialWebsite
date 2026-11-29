@@ -73,7 +73,7 @@ const ANIM_CSS = `
   84% { opacity: 1; }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
-.labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 5.6s both; }
+.labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 5.25s both; }
 @keyframes labsBtnIn {
   0% { opacity: 0; transform: translateY(10px); pointer-events: none; }
   99% { pointer-events: none; }
@@ -160,7 +160,7 @@ function KataRender({
 // radial palet logo yang sangat samar, merangkak naik ±2,4 dtk
 // lalu diam; digambar ke canvas yang sama. (2) BINTANG — ±13%
 // sel dipilih deterministik sejak awal untuk jadi bintang di
-// posisi selnya; kemunculannya digerbang T_SISA (5,35 dtk) dan
+// posisi selnya; kemunculannya digerbang T_SISA (5,0 dtk) dan
 // tersebar ±0,7 dtk antar bintang, lalu berkelip pelan.
 // Sesudah ledakan, loop rAF berhenti dan digantikan gambar
 // ulang hemat 110 mdtk (hanya nebula + bintang) yang ikut
@@ -241,10 +241,10 @@ function LabsLedakan() {
     const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     const DUR = 900;
     const FADE = 550;
-    const SPEED = 1500;
+    const SPEED = 1200; // sebaran radial; dipercepat 28 Nov 2026 (user: expand sedikit lebih cepat)
     const T_SING = 500; // singularitas memadat (ms)
     const T_FLASH = 150; // kilatan awal ledakan (ms)
-    const T_SISA = 5350; // gerbang sisa ledakan: nebula+bintang
+    const T_SISA = 5000; // gerbang sisa ledakan: nebula+bintang
     // baru muncul sesudah logo bergeser & kata selesai di-render
     let W = 0, H = 0, CW = 0, CH = 0, cols = 0, rows = 0;
     let cx = 0, cy = 0, maxD = 1;
@@ -527,8 +527,8 @@ export default function LabsBody() {
     };
     ukur();
     window.addEventListener("resize", ukur);
-    const t1 = setTimeout(() => setFase(1), 1900);
-    const t2 = setTimeout(() => setFase(2), 3350);
+    const t1 = setTimeout(() => setFase(1), 1700);
+    const t2 = setTimeout(() => setFase(2), 3050);
     return () => {
       window.removeEventListener("resize", ukur);
       clearTimeout(t1);
@@ -637,7 +637,7 @@ export default function LabsBody() {
           <p ref={refA} className="m-0 text-[1em] leading-none font-extrabold tracking-[0.02em] text-paper">
             <KataRender
               kata="AMAMIYA"
-              mulai={4.1}
+              mulai={3.75}
               titik="rgba(238,238,248,0.95)"
               blokTerang="#C3D2F0"
               blokGelap="#8298C0"
@@ -647,7 +647,7 @@ export default function LabsBody() {
             <KataRender
               kata="LABS"
               kecil="S"
-              mulai={4.6}
+              mulai={4.25}
               titik="rgba(0,187,162,0.95)"
               blokTerang="#00BBA2"
               blokGelap="#00675A"
