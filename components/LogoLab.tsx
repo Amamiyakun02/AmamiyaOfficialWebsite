@@ -136,6 +136,10 @@ function unduh(nama: string, blob: Blob) {
 
 const FAVICON_SIZES = [16, 24, 32, 48, 64, 96];
 
+// Tombol unduh DIMATIKAN sementara (permintaan user 29 Nov
+// 2026) — ubah ke true untuk menghidupkan Unduh PNG/SVG lagi.
+const UNDUH_AKTIF = false;
+
 export default function LogoLab() {
   const [size, setSize] = useState(320);
   const [padding, setPadding] = useState(8);
@@ -261,13 +265,15 @@ export default function LogoLab() {
             <div className="mt-auto flex flex-col gap-2">
               <button
                 onClick={unduhPng}
-                className="w-full cursor-pointer rounded-lg border-none bg-accent px-4 py-[9px] text-sm font-semibold text-[#052A1E]"
+                disabled={!UNDUH_AKTIF}
+                className="w-full cursor-pointer rounded-lg border-none bg-accent px-4 py-[9px] text-sm font-semibold text-[#052A1E] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Unduh PNG 1024
               </button>
               <button
                 onClick={unduhSvg}
-                className="w-full cursor-pointer rounded-lg border border-line bg-transparent px-4 py-[9px] text-sm font-semibold text-paper hover:border-steel"
+                disabled={!UNDUH_AKTIF}
+                className="w-full cursor-pointer rounded-lg border border-line bg-transparent px-4 py-[9px] text-sm font-semibold text-paper enabled:hover:border-steel disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Unduh SVG
               </button>
