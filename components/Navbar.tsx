@@ -198,15 +198,16 @@ export default function Navbar() {
               </Link>
             ))}
             {/* Labs bukan section beranda melainkan permukaan
-                sendiri (landing /labs) — tautan halaman biasa,
-                ditambahkan 27 Nov 2026 atas permintaan user agar
-                Labs terjangkau dari navbar. */}
-            <Link
-              href="/labs"
+                sendiri — ditambahkan 27 Nov 2026 agar terjangkau
+                dari navbar; sejak 29 Nov 2026 mengarah langsung
+                ke subdomain labs.amamiya.web.id (permintaan user),
+                bukan lagi path /labs di domain utama. */}
+            <a
+              href="https://labs.amamiya.web.id"
               className="text-[15px] text-[#DCE7FA] no-underline hover:underline"
             >
               Labs
-            </Link>
+            </a>
           </nav>
         </div>
         <div className="flex items-center gap-3">
@@ -312,13 +313,13 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
-          <Link
-            href="/labs"
+          <a
+            href="https://labs.amamiya.web.id"
             className="block px-5 py-[11px] text-[15.5px] text-[#AFC2E6] no-underline hover:bg-white/[0.04] hover:text-white"
             onClick={() => setOpen(false)}
           >
             Labs
-          </Link>
+          </a>
         </nav>
         <div className="mt-auto border-t border-[#1e1e22] px-[18px] pt-4 pb-5">
           <div className="mb-3.5">
