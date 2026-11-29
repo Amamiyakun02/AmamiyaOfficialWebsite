@@ -24,7 +24,9 @@ import type { DictKey } from "@/lib/dict";
    - Header panel: avatar + nama, tombol halaman penuh, tombol
      tutup. Saat panel terbuka ikon tombol berubah jadi X.
    - Tampil di semua halaman publik; disembunyikan di dashboard
-     (punya AI Agent sendiri) dan di halaman Assistant itu sendiri.
+     (punya AI Agent sendiri), di halaman Assistant itu sendiri,
+     dan di seluruh area Lab (/labs, /lab, /lab/*) — Lab akan
+     punya asisten khususnya sendiri (keputusan user 29 Nov 2026).
    - QUICK PROMPT HOVER (21 Nov, permintaan user): HANYA saat
      kursor mouse melayang di atas tombol, 3 chip prompt cepat
      muncul di atasnya; klik chip membuka panel dan langsung
@@ -65,6 +67,8 @@ export default function AgentFab() {
     !pathname ||
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/labs") ||
+    pathname === "/lab" ||
+    pathname.startsWith("/lab/") ||
     pathname === "/tools/assistant" ||
     // Akar host labs.amamiya.web.id adalah landing /labs yang
     // di-rewrite: usePathname klien membaca "/" sehingga FAB
