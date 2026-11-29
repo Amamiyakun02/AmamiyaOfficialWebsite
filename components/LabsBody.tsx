@@ -150,9 +150,9 @@ function KataRender({
 // (glow menyusut, inti memutih) — lalu MELEDAK: kilatan cincin
 // disusul kisi sel materialisasi (matriks titik, balok dua
 // nada, lalu karakter) yang menyebar radial dari tengah lalu
-// memudar. Isi selnya "△" (pilihan user 29 Nov 2026: motif
-// segitiga logo; sebelumnya "#" sebagai uji coba) (BUKAN kata
-// AMAMIYA). Sekali jalan sesudah halaman dimuat, bukan loop;
+// memudar. Isi selnya potongan logo asli (el-a; pilihan user
+// 29 Nov 2026 — sempat "△" sebentar, sebelumnya "#" uji coba;
+// BUKAN kata AMAMIYA). Sekali jalan sesudah halaman dimuat, bukan loop;
 // hormati prefers-reduced-motion.
 //
 // SISA LEDAKAN (muncul PALING AKHIR, sesudah logo dan kata
@@ -166,6 +166,40 @@ function KataRender({
 // Sesudah ledakan, loop rAF berhenti dan digantikan gambar
 // ulang hemat 110 mdtk (hanya nebula + bintang) yang ikut
 // berhenti saat tab disembunyikan.
+// Potongan logo asli untuk fase karakter sel (permintaan user
+// 29 Nov 2026: "part dari logo itu saja" — menggantikan glif
+// "△" yang sempat dicoba sesaat sebelumnya, dan "#" uji coba
+// sebelum itu). Yang dipakai elemen atas (el-a): path persis
+// dari SVG logo berkas ini + gradasi lg0-nya. Diprarender
+// SEKALI ke kanvas lepas 192px, lalu tiap sel cukup drawImage
+// (jauh lebih murah daripada mengisi path per sel per bingkai,
+// dan tampil identik di semua perangkat — tanpa bergantung
+// font). Bbox path el-a: x 470..1109, y 288..966.
+let spriteLogo: HTMLCanvasElement | null = null;
+function ambilSpriteLogo(): HTMLCanvasElement {
+  if (spriteLogo) return spriteLogo;
+  const W = 192, H = Math.round((W * 678) / 639);
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext("2d")!;
+  const s = W / 639;
+  g.scale(s, s);
+  g.translate(-470, -288);
+  const grad = g.createLinearGradient(797, 316, 797, 1028);
+  grad.addColorStop(0, "#00ffaa");
+  grad.addColorStop(1, "#003796");
+  g.fillStyle = grad;
+  g.fill(
+    new Path2D(
+      "M470,845 L793,288 L1109,814 L999,966 L939,853 Z M650,732 L882,741 L932,739 L785,499 Z",
+    ),
+    "evenodd",
+  );
+  spriteLogo = cv;
+  return cv;
+}
+
 function gambarSel(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -212,9 +246,11 @@ function gambarSel(
   if (p >= 0.6) {
     const a = alpha * Math.min(1, (p - 0.6) / 0.24);
     if (a > 0.01) {
-      ctx.fillStyle = `rgba(0, 217, 145, ${a.toFixed(3)})`;
-      ctx.font = `${Math.round(cw * 0.95)}px monospace`;
-      ctx.fillText("△", x, y + cw * 0.03);
+      const spr = ambilSpriteLogo();
+      const w = cw * 0.88, h = (w * 678) / 639;
+      ctx.globalAlpha = a;
+      ctx.drawImage(spr, x - w / 2, y - h / 2, w, h);
+      ctx.globalAlpha = 1;
     }
   }
 }
