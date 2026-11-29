@@ -487,8 +487,8 @@ export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
       const e = q * q; // percepatan keruntuhan
       const R = Math.min(W, H);
       for (const [fx, fy, fr, rgb, puncak] of NEBULA) {
-        const px = fx * W + (cx - fx * W) * e;
-        const py = fy * H + (cy - fy * H) * e;
+        const px = fx * W + (tx - fx * W) * e;
+        const py = fy * H + (ty - fy * H) * e;
         const rad = fr * R * (1 - 0.75 * e);
         const terang = q < 0.8 ? 1 + 0.7 * q : 1.56 * (1 - (q - 0.8) / 0.2);
         const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
@@ -501,12 +501,12 @@ export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
         const b = bintang[i];
         const masuk = Math.min(1, Math.max(0, (t - Math.max(b.lahir, T_SISA + b.tabur)) / 900));
         if (masuk <= 0) continue;
-        const dx = b.x - cx, dy = b.y - cy;
+        const dx = b.x - tx, dy = b.y - ty;
         const sisa = 1 - e;
         const putar = e * 0.9 * (i % 2 === 0 ? 1 : -1);
         const cos = Math.cos(putar), sin = Math.sin(putar);
-        const x = cx + (dx * cos - dy * sin) * sisa;
-        const y = cy + (dx * sin + dy * cos) * sisa;
+        const x = tx + (dx * cos - dy * sin) * sisa;
+        const y = ty + (dx * sin + dy * cos) * sisa;
         let a = b.dasar * masuk * (0.75 + 0.55 * q);
         if (q > 0.86) a *= 1 - (q - 0.86) / 0.14;
         if (a <= 0.01) continue;
@@ -518,21 +518,21 @@ export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
       // Inti singularitas yang memadat (pola gambarSingularitas).
       const denyut = 1 + 0.05 * Math.sin(t / 38);
       const glowR = (26 + 44 * q) * denyut;
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+      const g = ctx.createRadialGradient(tx, ty, 0, tx, ty, glowR);
       g.addColorStop(0, `rgba(0, 255, 170, ${(0.35 + 0.5 * q).toFixed(3)})`);
       g.addColorStop(0.4, "rgba(0, 187, 162, 0.28)");
       g.addColorStop(1, "rgba(0, 155, 160, 0)");
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+      ctx.arc(tx, ty, glowR, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#00d991";
       ctx.beginPath();
-      ctx.arc(cx, cy, 5 + 3 * q, 0, Math.PI * 2);
+      ctx.arc(tx, ty, 5 + 3 * q, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = `rgba(239, 255, 248, ${(0.5 + 0.5 * q).toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(cx, cy, 2.6 + 1.4 * q, 0, Math.PI * 2);
+      ctx.arc(tx, ty, 2.6 + 1.4 * q, 0, Math.PI * 2);
       ctx.fill();
       // Kilatan terakhir di ujung keruntuhan.
       if (q > 0.86) {
@@ -540,12 +540,32 @@ export function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
         ctx.strokeStyle = `rgba(0, 255, 170, ${((1 - p) * 0.85).toFixed(3)})`;
         ctx.lineWidth = 2.6 - 1.6 * p;
         ctx.beginPath();
-        ctx.arc(cx, cy, 6 + p * 120, 0, Math.PI * 2);
+        ctx.arc(tx, ty, 6 + p * 120, 0, Math.PI * 2);
         ctx.stroke();
       }
     };
+    // Titik runtuh: diukur dari pusat emblem logo yang tampil
+    // di DOM saat Big Crunch mulai (temuan user 29 Nov 2026:
+    // titik singularitas harus TEPAT di tengah logo, bukan di
+    // tengah geometris panggung — selisih beberapa px pun
+    // terlihat). Mundur ke pusat panggung bila logo tak ada.
+    let tx = 0, ty = 0, targetSiap = false;
+    const ukurTarget = () => {
+      tx = cx;
+      ty = cy;
+      const svg = document.querySelector("svg.labs-logo-pusat");
+      if (!svg) return;
+      const r = svg.getBoundingClientRect();
+      const k = cv.getBoundingClientRect();
+      tx = r.left + r.width / 2 - k.left;
+      ty = r.top + r.height / 2 - k.top;
+    };
     const bingkaiRuntuh = () => {
       if (berhenti) return;
+      if (!targetSiap) {
+        targetSiap = true;
+        ukurTarget();
+      }
       const q = Math.min(1, (performance.now() - runtuhRef.current) / T_RUNTUH);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -644,6 +664,7 @@ export default function LabsBody() {
   const router = useRouter();
   const [dx, setDx] = useState(0);
   const refLogo = useRef<HTMLDivElement>(null);
+  const refGrup = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -722,7 +743,7 @@ export default function LabsBody() {
     <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-5">
       <style>{ANIM_CSS}</style>
       <LabsLedakan runtuhRef={runtuhRef} />
-      <div className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}>
+      <div ref={refGrup} className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}>
       <div
         className="flex items-center"
         style={{ fontSize: "clamp(30px, 8.9vw, 80px)" }}
@@ -807,6 +828,17 @@ export default function LabsBody() {
           if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           e.preventDefault();
+          // Grup menyusut KE pusat logo (bukan pusat grup):
+          // titik singularitas kanvas diukur dari pusat emblem,
+          // jadi asal transformasi grup harus titik yang sama
+          // agar logo lenyap tepat ke titik itu.
+          const grup = refGrup.current;
+          const logo = refLogo.current;
+          if (grup && logo) {
+            const g = grup.getBoundingClientRect();
+            const l = logo.getBoundingClientRect();
+            grup.style.transformOrigin = `${(l.left + l.width / 2 - g.left).toFixed(1)}px ${(l.top + l.height / 2 - g.top).toFixed(1)}px`;
+          }
           setRuntuh(true);
           runtuhRef.current = performance.now();
           window.setTimeout(() => router.push("/lab"), 1500);

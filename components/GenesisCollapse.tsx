@@ -3,6 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { ANIM_CSS, LabsLedakan } from "@/components/LabsBody";
 
+// CSS khusus eksperimen. Saat Big Crunch dipicu, logo runtuh
+// DULU memakai animasi balikan persis dari entrance "rakit dari
+// pusat"-nya (permintaan user 29 Nov 2026): ketiga elemen
+// kembali berkumpul ke gugus pusat berskala 0,35 — posisi awal
+// keyframes labsPusatA/B/C di ANIM_CSS — sambil memudar; BARU
+// sesudah itu grup menyusut ke singularitas (labsRuntuh yang
+// sama, diberi jeda 0,8 dtk + durasi 0,7 dtk agar totalnya
+// tetap 1,5 dtk). Blok <style> ini dirender SESUDAH ANIM_CSS
+// agar aturan animasinya menang pada spesifisitas yang sama.
+const GC_CSS = `
+.gc-logo-balik .el-a { animation: gcBalikA 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) both; }
+.gc-logo-balik .el-b { animation: gcBalikB 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) 0.08s both; }
+.gc-logo-balik .el-c { animation: gcBalikC 0.9s cubic-bezier(0.55, 0, 0.85, 0.36) 0.16s both; }
+@keyframes gcBalikA { from { transform: none; opacity: 1; } to { transform: translateY(208px) scale(0.35); opacity: 0; } }
+@keyframes gcBalikB { from { transform: none; opacity: 1; } to { transform: translate(202px, -117px) scale(0.35); opacity: 0; } }
+@keyframes gcBalikC { from { transform: none; opacity: 1; } to { transform: translate(-186px, -107px) scale(0.35); opacity: 0; } }
+.gc-runtuh-grup { animation: labsRuntuh 0.7s cubic-bezier(0.55, 0, 0.85, 0.36) 0.8s both; }
+`;
+
 // Eksperimen Genesis & Collapse (dibuat user 29 Nov 2026):
 // seluruh kosmologi entrance /labs dijadikan spesimen yang bisa
 // diputar ulang di dalam Lab — singularitas -> Big Bang (ledakan
@@ -96,10 +115,11 @@ export default function GenesisCollapse() {
     <div className="flex min-h-0 w-full flex-1 flex-col">
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black px-5">
         <style>{ANIM_CSS}</style>
+        <style>{GC_CSS}</style>
         <LabsLedakan key={`cv-${siklus}`} runtuhRef={runtuhRef} />
         <div
           key={`lk-${siklus}`}
-          className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}
+          className={`relative flex flex-col items-center${runtuh ? " gc-runtuh-grup" : ""}`}
         >
           <div
             className="flex items-center"
@@ -111,7 +131,7 @@ export default function GenesisCollapse() {
                   viewBox="99 228 1402 1235"
                   role="img"
                   aria-label="Logo Amamiya"
-                  className="labs-logo-pusat absolute -top-[0.108em] -left-[0.108em] block h-[2.215em] w-[2.515em] max-w-none"
+                  className={`labs-logo-pusat absolute -top-[0.108em] -left-[0.108em] block h-[2.215em] w-[2.515em] max-w-none${runtuh ? " gc-logo-balik" : ""}`}
                 >
                   <linearGradient id="lg0" gradientUnits="userSpaceOnUse" x1="797" y1="316" x2="797" y2="1028">
                     <stop offset="0" stopColor="#00ffaa" />
