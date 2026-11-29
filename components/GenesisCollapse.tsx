@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ANIM_CSS, KataRender, LabsLedakan } from "@/components/LabsBody";
+import { ANIM_CSS, LabsLedakan } from "@/components/LabsBody";
 
 // Eksperimen Genesis & Collapse (dibuat user 29 Nov 2026):
 // seluruh kosmologi entrance /labs dijadikan spesimen yang bisa
 // diputar ulang di dalam Lab — singularitas -> Big Bang (ledakan
-// sel serpihan logo) -> logo terakit -> lockup -> semesta jadi
+// sel serpihan logo) -> logo terakit -> semesta jadi
 // (nebula & bintang) -> Big Crunch -> hening -> lahir kembali,
 // berputar sebagai siklus. Memakai ulang kanvas LabsLedakan,
 // KataRender, dan ANIM_CSS dari LabsBody; waktu koreografinya
@@ -19,22 +19,16 @@ const FASE_LABEL: [number, string][] = [
   [0, "Singularitas — semua bermula dari satu titik"],
   [500, "Big Bang — ledakan sel serpihan logo"],
   [1700, "Logo terakit di pusat semesta"],
-  [3050, "Geser ke lockup — kata dirender huruf demi huruf"],
   [5000, "Semesta jadi — nebula & bintang mengendap"],
 ];
 
 export default function GenesisCollapse() {
   const [siklus, setSiklus] = useState(0);
   const [fase, setFase] = useState(0);
-  const [dx, setDx] = useState(0);
   const [runtuh, setRuntuh] = useState(false);
   const [hidup, setHidup] = useState(false);
   const [label, setLabel] = useState(FASE_LABEL[0][1]);
   const runtuhRef = useRef(0);
-  const refLogo = useRef<HTMLDivElement>(null);
-  const refStage = useRef<HTMLDivElement>(null);
-  const refA = useRef<HTMLParagraphElement>(null);
-  const refL = useRef<HTMLParagraphElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const jadwal = (fn: () => void, ms: number) => {
@@ -53,74 +47,17 @@ export default function GenesisCollapse() {
     setHidup(false);
     setLabel(FASE_LABEL[0][1]);
 
-    // Kalibrasi tinta wordmark (sama seperti LabsBody): geser
-    // AMAMIYA/LABS mengikuti metrik font perangkat agar rata
-    // atas/bawah terhadap emblem; LABS wajib menempel alas.
-    const cv = document.createElement("canvas").getContext("2d");
-    if (cv) {
-      const sejajarkan = (
-        el: HTMLParagraphElement | null,
-        kata: string,
-        arah: "atas" | "bawah",
-      ) => {
-        if (!el) return;
-        const cs = getComputedStyle(el);
-        const fs = parseFloat(cs.fontSize);
-        if (!fs) return;
-        cv.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-        const m = cv.measureText(kata);
-        if (
-          m.fontBoundingBoxAscent === undefined ||
-          m.fontBoundingBoxDescent === undefined
-        )
-          return;
-        const baseline =
-          (fs - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 +
-          m.fontBoundingBoxAscent;
-        const celah =
-          arah === "atas"
-            ? baseline - m.actualBoundingBoxAscent
-            : fs - baseline - m.actualBoundingBoxDescent;
-        const RAPAT = 0.28;
-        const geser = arah === "atas" ? -celah / fs + RAPAT : celah / fs;
-        el.style.transform = `translateY(${geser.toFixed(4)}em)`;
-      };
-      sejajarkan(refA.current, "AMAMIYA", "atas");
-      sejajarkan(refL.current, "LABS", "bawah");
-    }
-
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setFase(2);
+      setFase(1);
       setHidup(true);
       setLabel("Semesta jadi — statis (gerak dikurangi)");
       return;
     }
 
-    // Pusat logo diarahkan ke pusat PANGGUNG (bukan window:
-    // halaman ini punya header Lab di atas panggung).
-    const ukur = () => {
-      const el = refLogo.current;
-      const st = refStage.current;
-      if (!el || !st) return;
-      const r = el.getBoundingClientRect();
-      const s = st.getBoundingClientRect();
-      // Pusat layout = pusat rect dikurangi translasi yang
-      // sedang terpasang menurut gaya terhitung (matriks e).
-      // Membaca state dx di sini terbukti rapuh: pada render
-      // pertama siklus baru fase masih bernilai lama sehingga
-      // transform yang terpasang bukan dx, dan dx berlipat.
-      const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
-      const pusat = r.left + r.width / 2 - m.e;
-      setDx(Math.round(s.left + s.width / 2 - pusat));
-    };
-    ukur();
-    window.addEventListener("resize", ukur);
     for (const [ms, teks] of FASE_LABEL.slice(1)) jadwal(() => setLabel(teks), ms);
     jadwal(() => setFase(1), 1700);
-    jadwal(() => setFase(2), 3050);
     jadwal(() => setHidup(true), 5000);
     return () => {
-      window.removeEventListener("resize", ukur);
       bersihTimer();
     };
   }, [siklus]);
@@ -157,10 +94,7 @@ export default function GenesisCollapse() {
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">
-      <div
-        ref={refStage}
-        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black px-5"
-      >
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black px-5">
         <style>{ANIM_CSS}</style>
         <LabsLedakan key={`cv-${siklus}`} runtuhRef={runtuhRef} />
         <div
@@ -171,18 +105,7 @@ export default function GenesisCollapse() {
             className="flex items-center"
             style={{ fontSize: "clamp(30px, 8.9vw, 80px)" }}
           >
-            <div
-              ref={refLogo}
-              className="relative h-[2em] w-[2.3em] flex-none"
-              style={{
-                transform:
-                  fase === 2 ? "translateX(0px)" : `translateX(${dx}px)`,
-                transition:
-                  fase === 2
-                    ? "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)"
-                    : "none",
-              }}
-            >
+            <div className="relative h-[2em] w-[2.3em] flex-none">
               {fase >= 1 && (
                 <svg
                   viewBox="99 228 1402 1235"
@@ -213,27 +136,6 @@ export default function GenesisCollapse() {
                   </g>
                 </svg>
               )}
-            </div>
-            <div className="ml-[0.05em] flex h-[2em] flex-col justify-between">
-              <p ref={refA} className="m-0 text-[1em] leading-none font-extrabold tracking-[0.02em] text-paper">
-                <KataRender
-                  kata="AMAMIYA"
-                  mulai={3.75}
-                  titik="rgba(238,238,248,0.95)"
-                  blokTerang="#C3D2F0"
-                  blokGelap="#8298C0"
-                />
-              </p>
-              <p ref={refL} className="m-0 text-[1em] leading-none font-bold tracking-[0.02em] text-accent2">
-                <KataRender
-                  kata="LABS"
-                  kecil="S"
-                  mulai={4.25}
-                  titik="rgba(0,187,162,0.95)"
-                  blokTerang="#00BBA2"
-                  blokGelap="#00675A"
-                />
-              </p>
             </div>
           </div>
         </div>
