@@ -77,9 +77,9 @@ export const ANIM_CSS = `
 .labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 5.25s both; }
 .labs-runtuh-grup { animation: labsRuntuh 1.5s cubic-bezier(0.55, 0, 0.85, 0.36) both; }
 @keyframes labsRuntuh {
-  0% { transform: translate(var(--drift-x, 0px), var(--drift-y, 0px)) scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+  0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
   55% { opacity: 1; }
-  100% { transform: translate(var(--drift-x, 0px), var(--drift-y, 0px)) scale(0.02) rotate(10deg); opacity: 0; filter: brightness(2.4); }
+  100% { transform: scale(0.02) rotate(10deg); opacity: 0; filter: brightness(2.4); }
 }
 @keyframes labsBtnIn {
   0% { opacity: 0; transform: translateY(10px); pointer-events: none; }
@@ -666,7 +666,7 @@ export default function LabsBody() {
   // terakit di tengah, fase 2 logo bergeser ke posisi lockup.
   const [fase, setFase] = useState(0);
   const [runtuh, setRuntuh] = useState(false);
-  const [geser, setGeser] = useState<{ x: number; y: number } | null>(null);
+  const [keluar, setKeluar] = useState<{ x: number; y: number } | null>(null);
   const runtuhRef = useRef(0);
   const router = useRouter();
   const [dx, setDx] = useState(0);
@@ -759,18 +759,7 @@ export default function LabsBody() {
     <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-5">
       <style>{ANIM_CSS}</style>
       <LabsLedakan runtuhRef={runtuhRef} />
-      <div
-        ref={refGrup}
-        className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}
-        style={
-          geser && !runtuh
-            ? {
-                transform: `translate(${geser.x}px, ${geser.y}px)`,
-                transition: "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
-              }
-            : undefined
-        }
-      >
+      <div ref={refGrup} className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}>
       <div
         className="flex items-center"
         style={{ fontSize: "clamp(30px, 8.9vw, 80px)" }}
@@ -779,10 +768,14 @@ export default function LabsBody() {
           ref={refLogo}
           className="relative h-[2em] w-[2.3em] flex-none"
           style={{
-            transform:
-              fase === 2 ? "translate(0px, 0px)" : `translate(${dx}px, ${dy}px)`,
-            transition:
-              fase === 2
+            transform: keluar
+              ? `translate(${keluar.x}px, ${keluar.y}px)`
+              : fase === 2
+                ? "translate(0px, 0px)"
+                : `translate(${dx}px, ${dy}px)`,
+            transition: keluar
+              ? "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)"
+              : fase === 2
                 ? "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)"
                 : "none",
           }}
@@ -818,7 +811,15 @@ export default function LabsBody() {
           </svg>
           )}
         </div>
-        <div className="ml-[0.05em] flex h-[2em] flex-col justify-between">
+        <div
+          className="ml-[0.05em] flex h-[2em] flex-col justify-between"
+          style={{
+            opacity: keluar ? 0 : 1,
+            filter: keluar ? "blur(8px)" : "blur(0px)",
+            transform: keluar ? "translateY(-8px)" : "translateY(0px)",
+            transition: "opacity 0.5s ease, filter 0.5s ease, transform 0.5s ease",
+          }}
+        >
           <p ref={refA} className="m-0 text-[1em] leading-none font-extrabold tracking-[0.02em] text-paper">
             <KataRender
               kata="AMAMIYA"
@@ -848,22 +849,22 @@ export default function LabsBody() {
           // runtuh ke singularitas, lalu navigasi. Klik buka-tab
           // (ctrl/cmd/shift/tombol lain) dan gerak-terbatas
           // dibiarkan berperilaku normal.
-          if (runtuh || geser) {
+          if (runtuh || keluar) {
             e.preventDefault();
             return;
           }
           if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           e.preventDefault();
-          // DUA TAHAP (permintaan user 29 Nov 2026: pusat crunch
-          // harus tetap di TENGAH layar dan tetap estetik):
-          // tahap 1 "mengumpul" — seluruh lockup meluncur 0,4 dtk
-          // agar pusat visual logonya tiba di pusat layar; tahap
-          // 2 keruntuhan terjadi di titik tengah itu. Logo tetap
-          // lenyap ke jantungnya sendiri — jantung itu sudah
-          // dipindah ke tengah lebih dulu. Titik kanvas diukur
-          // dari emblem pada frame runtuh pertama, yaitu sesudah
-          // luncuran selesai, jadi ikut berakhir di pusat layar.
+          // DUA TAHAP (bentuk final permintaan user 29 Nov 2026):
+          // tahap 1 — kata AMAMIYA LABs dan tombol memudar elegan
+          // (opacity + blur + naik tipis) sementara LOGO-nya saja
+          // yang bergeser ke pusat layar; tahap 2 — logo runtuh
+          // sendirian di tengah sebagai Big Crunch. Asal susut
+          // grup = titik tiba logo (pusat layar) dalam koordinat
+          // lokal grup; titik kanvas diukur dari emblem pada
+          // frame runtuh pertama, sesudah geseran selesai, jadi
+          // ikut tepat di pusat layar.
           const grup = refGrup.current;
           const logo = refLogo.current;
           if (grup && logo) {
@@ -873,19 +874,19 @@ export default function LabsBody() {
             // pusat pembungkus + 0,1625 x tingginya ke bawah.
             const vx = l.left + l.width / 2;
             const vy = l.top + l.height / 2 + 0.1625 * l.height;
-            const dxGeser = Math.round(window.innerWidth / 2 - vx);
-            const dyGeser = Math.round(window.innerHeight / 2 - vy);
-            grup.style.setProperty("--drift-x", `${dxGeser}px`);
-            grup.style.setProperty("--drift-y", `${dyGeser}px`);
-            grup.style.transformOrigin = `${(vx - g.left).toFixed(1)}px ${(vy - g.top).toFixed(1)}px`;
-            setGeser({ x: dxGeser, y: dyGeser });
+            grup.style.transformOrigin = `${(window.innerWidth / 2 - g.left).toFixed(1)}px ${(window.innerHeight / 2 - g.top).toFixed(1)}px`;
+            setKeluar({
+              x: Math.round(window.innerWidth / 2 - vx),
+              y: Math.round(window.innerHeight / 2 - vy),
+            });
           }
           window.setTimeout(() => {
             setRuntuh(true);
             runtuhRef.current = performance.now();
-          }, 400);
-          window.setTimeout(() => router.push("/lab"), 1900);
+          }, 500);
+          window.setTimeout(() => router.push("/lab"), 2000);
         }}
+        style={keluar ? { animation: "none", opacity: 0, filter: "blur(6px)", transform: "translateY(-6px)", transition: "opacity 0.5s ease, filter 0.5s ease, transform 0.5s ease" } : undefined}
         className="labs-btn pointer-events-none mt-8 rounded-full border border-accent2/40 px-7 py-3 text-sm font-semibold tracking-[0.08em] text-paper no-underline transition-colors hover:border-accent hover:bg-accent/10 hover:text-accent"
       >
         {t("labs.enter")}
