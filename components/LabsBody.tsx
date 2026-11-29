@@ -669,6 +669,7 @@ export default function LabsBody() {
   const runtuhRef = useRef(0);
   const router = useRouter();
   const [dx, setDx] = useState(0);
+  const [dy, setDy] = useState(0);
   const refLogo = useRef<HTMLDivElement>(null);
   const refGrup = useRef<HTMLDivElement>(null);
 
@@ -687,6 +688,14 @@ export default function LabsBody() {
       setDx((lama) => {
         const pusat = r.left + r.width / 2 - lama;
         return Math.round(window.innerWidth / 2 - pusat);
+      });
+      // Sumbu vertikal: yang diarahkan ke pusat layar adalah
+      // PUSAT VISUAL emblem (pusat kotak + 0,1625 x tinggi
+      // pembungkus ke bawah), agar logo terakit tepat di atas
+      // titik singularitas kanvas (pusat layar).
+      setDy((lama) => {
+        const pusatVisual = r.top + r.height / 2 + 0.1625 * r.height - lama;
+        return Math.round(window.innerHeight / 2 - pusatVisual);
       });
     };
     ukur();
@@ -759,7 +768,7 @@ export default function LabsBody() {
           className="relative h-[2em] w-[2.3em] flex-none"
           style={{
             transform:
-              fase === 2 ? "translateX(0px)" : `translateX(${dx}px)`,
+              fase === 2 ? "translate(0px, 0px)" : `translate(${dx}px, ${dy}px)`,
             transition:
               fase === 2
                 ? "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)"

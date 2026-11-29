@@ -134,7 +134,16 @@ export default function GenesisCollapse() {
         >
           <div
             className="flex items-center"
-            style={{ fontSize: "clamp(30px, 8.9vw, 80px)" }}
+            style={{
+              fontSize: "clamp(30px, 8.9vw, 80px)",
+              // Logo digeser naik 0,3256em (= 0,147 x tinggi SVG)
+              // agar PUSAT VISUAL emblem — bukan pusat kotaknya —
+              // duduk persis di pusat absolut panggung, titik
+              // yang sama dengan singularitas dan titik crunch
+              // (permintaan user 29 Nov 2026: samakan semuanya
+              // ke titik yang benar-benar di tengah).
+              transform: "translateY(-0.3256em)",
+            }}
           >
             <div className="relative h-[2em] w-[2.3em] flex-none">
               {fase >= 1 && (
