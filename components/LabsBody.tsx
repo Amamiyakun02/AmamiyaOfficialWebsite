@@ -77,9 +77,9 @@ export const ANIM_CSS = `
 .labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 5.25s both; }
 .labs-runtuh-grup { animation: labsRuntuh 1.5s cubic-bezier(0.55, 0, 0.85, 0.36) both; }
 @keyframes labsRuntuh {
-  0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+  0% { transform: translate(var(--drift-x, 0px), var(--drift-y, 0px)) scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
   55% { opacity: 1; }
-  100% { transform: scale(0.02) rotate(10deg); opacity: 0; filter: brightness(2.4); }
+  100% { transform: translate(var(--drift-x, 0px), var(--drift-y, 0px)) scale(0.02) rotate(10deg); opacity: 0; filter: brightness(2.4); }
 }
 @keyframes labsBtnIn {
   0% { opacity: 0; transform: translateY(10px); pointer-events: none; }
@@ -666,6 +666,7 @@ export default function LabsBody() {
   // terakit di tengah, fase 2 logo bergeser ke posisi lockup.
   const [fase, setFase] = useState(0);
   const [runtuh, setRuntuh] = useState(false);
+  const [geser, setGeser] = useState<{ x: number; y: number } | null>(null);
   const runtuhRef = useRef(0);
   const router = useRouter();
   const [dx, setDx] = useState(0);
@@ -758,7 +759,18 @@ export default function LabsBody() {
     <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-5">
       <style>{ANIM_CSS}</style>
       <LabsLedakan runtuhRef={runtuhRef} />
-      <div ref={refGrup} className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}>
+      <div
+        ref={refGrup}
+        className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}
+        style={
+          geser && !runtuh
+            ? {
+                transform: `translate(${geser.x}px, ${geser.y}px)`,
+                transition: "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
+              }
+            : undefined
+        }
+      >
       <div
         className="flex items-center"
         style={{ fontSize: "clamp(30px, 8.9vw, 80px)" }}
@@ -836,30 +848,43 @@ export default function LabsBody() {
           // runtuh ke singularitas, lalu navigasi. Klik buka-tab
           // (ctrl/cmd/shift/tombol lain) dan gerak-terbatas
           // dibiarkan berperilaku normal.
-          if (runtuh) {
+          if (runtuh || geser) {
             e.preventDefault();
             return;
           }
           if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           e.preventDefault();
-          // Grup menyusut KE pusat logo (bukan pusat grup):
-          // titik singularitas kanvas diukur dari pusat emblem,
-          // jadi asal transformasi grup harus titik yang sama
-          // agar logo lenyap tepat ke titik itu.
+          // DUA TAHAP (permintaan user 29 Nov 2026: pusat crunch
+          // harus tetap di TENGAH layar dan tetap estetik):
+          // tahap 1 "mengumpul" — seluruh lockup meluncur 0,4 dtk
+          // agar pusat visual logonya tiba di pusat layar; tahap
+          // 2 keruntuhan terjadi di titik tengah itu. Logo tetap
+          // lenyap ke jantungnya sendiri — jantung itu sudah
+          // dipindah ke tengah lebih dulu. Titik kanvas diukur
+          // dari emblem pada frame runtuh pertama, yaitu sesudah
+          // luncuran selesai, jadi ikut berakhir di pusat layar.
           const grup = refGrup.current;
           const logo = refLogo.current;
           if (grup && logo) {
             const g = grup.getBoundingClientRect();
             const l = logo.getBoundingClientRect();
-            // Titik tuju = pusat visual emblem: pusat pembungkus
-            // logo + 0,1625 x tingginya ke bawah (lihat ukurTarget
-            // di LabsLedakan — titik yang sama).
-            grup.style.transformOrigin = `${(l.left + l.width / 2 - g.left).toFixed(1)}px ${(l.top + l.height / 2 - g.top + 0.1625 * l.height).toFixed(1)}px`;
+            // Pusat visual emblem saat ini (koordinat layar):
+            // pusat pembungkus + 0,1625 x tingginya ke bawah.
+            const vx = l.left + l.width / 2;
+            const vy = l.top + l.height / 2 + 0.1625 * l.height;
+            const dxGeser = Math.round(window.innerWidth / 2 - vx);
+            const dyGeser = Math.round(window.innerHeight / 2 - vy);
+            grup.style.setProperty("--drift-x", `${dxGeser}px`);
+            grup.style.setProperty("--drift-y", `${dyGeser}px`);
+            grup.style.transformOrigin = `${(vx - g.left).toFixed(1)}px ${(vy - g.top).toFixed(1)}px`;
+            setGeser({ x: dxGeser, y: dyGeser });
           }
-          setRuntuh(true);
-          runtuhRef.current = performance.now();
-          window.setTimeout(() => router.push("/lab"), 1500);
+          window.setTimeout(() => {
+            setRuntuh(true);
+            runtuhRef.current = performance.now();
+          }, 400);
+          window.setTimeout(() => router.push("/lab"), 1900);
         }}
         className="labs-btn pointer-events-none mt-8 rounded-full border border-accent2/40 px-7 py-3 text-sm font-semibold tracking-[0.08em] text-paper no-underline transition-colors hover:border-accent hover:bg-accent/10 hover:text-accent"
       >
