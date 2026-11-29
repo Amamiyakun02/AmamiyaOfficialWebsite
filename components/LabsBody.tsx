@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 
 // Badan halaman /labs: landing kosong calon subdomain lab —
@@ -74,6 +75,12 @@ const ANIM_CSS = `
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .labs-btn { opacity: 0; animation: labsBtnIn 0.8s ease 5.25s both; }
+.labs-runtuh-grup { animation: labsRuntuh 1.5s cubic-bezier(0.55, 0, 0.85, 0.36) both; }
+@keyframes labsRuntuh {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+  55% { opacity: 1; }
+  100% { transform: scale(0.02) rotate(10deg); opacity: 0; filter: brightness(2.4); }
+}
 @keyframes labsBtnIn {
   0% { opacity: 0; transform: translateY(10px); pointer-events: none; }
   99% { pointer-events: none; }
@@ -275,7 +282,7 @@ type Bintang = {
   warna: string;
 };
 
-function LabsLedakan() {
+function LabsLedakan({ runtuhRef }: { runtuhRef: { current: number } }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -289,6 +296,7 @@ function LabsLedakan() {
     const SPEED = 1200; // sebaran radial; dipercepat 28 Nov 2026 (user: expand sedikit lebih cepat)
     const T_SING = 500; // singularitas memadat (ms)
     const T_FLASH = 150; // kilatan awal ledakan (ms)
+    const T_RUNTUH = 1400; // durasi Big Crunch saat tombol Enter ditekan
     const T_SISA = 5000; // gerbang sisa ledakan: nebula+bintang
     // baru muncul sesudah logo bergeser & kata selesai di-render
     let W = 0, H = 0, CW = 0, CH = 0, cols = 0, rows = 0;
@@ -467,9 +475,90 @@ function LabsLedakan() {
       ctx.arc(cx, cy, 20, 0, Math.PI * 2);
       ctx.fill();
     };
+    // BIG CRUNCH (transisi keluar saat tombol "Enter the Lab"
+    // ditekan — tema user 29 Nov 2026): kebalikan entrance.
+    // Nebula dan bintang runtuh kembali ke pusat dengan gerak
+    // yang makin cepat (faktor jarak (1-q)^2 + putaran spiral
+    // kecil), lockup DOM menyusut ke titik yang sama (CSS
+    // labsRuntuh di komponen induk), dan di ujungnya tinggal
+    // singularitas terang + satu kilatan terakhir sebelum
+    // halaman berganti. q: 0 -> 1 selama T_RUNTUH.
+    const gambarRuntuh = (q: number, t: number) => {
+      const e = q * q; // percepatan keruntuhan
+      const R = Math.min(W, H);
+      for (const [fx, fy, fr, rgb, puncak] of NEBULA) {
+        const px = fx * W + (cx - fx * W) * e;
+        const py = fy * H + (cy - fy * H) * e;
+        const rad = fr * R * (1 - 0.75 * e);
+        const terang = q < 0.8 ? 1 + 0.7 * q : 1.56 * (1 - (q - 0.8) / 0.2);
+        const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
+        g.addColorStop(0, `rgba(${rgb}, ${(puncak * terang).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+      }
+      for (let i = 0; i < bintang.length; i++) {
+        const b = bintang[i];
+        const masuk = Math.min(1, Math.max(0, (t - Math.max(b.lahir, T_SISA + b.tabur)) / 900));
+        if (masuk <= 0) continue;
+        const dx = b.x - cx, dy = b.y - cy;
+        const sisa = 1 - e;
+        const putar = e * 0.9 * (i % 2 === 0 ? 1 : -1);
+        const cos = Math.cos(putar), sin = Math.sin(putar);
+        const x = cx + (dx * cos - dy * sin) * sisa;
+        const y = cy + (dx * sin + dy * cos) * sisa;
+        let a = b.dasar * masuk * (0.75 + 0.55 * q);
+        if (q > 0.86) a *= 1 - (q - 0.86) / 0.14;
+        if (a <= 0.01) continue;
+        ctx.fillStyle = `rgba(${b.warna}, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Inti singularitas yang memadat (pola gambarSingularitas).
+      const denyut = 1 + 0.05 * Math.sin(t / 38);
+      const glowR = (26 + 44 * q) * denyut;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+      g.addColorStop(0, `rgba(0, 255, 170, ${(0.35 + 0.5 * q).toFixed(3)})`);
+      g.addColorStop(0.4, "rgba(0, 187, 162, 0.28)");
+      g.addColorStop(1, "rgba(0, 155, 160, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#00d991";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5 + 3 * q, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(239, 255, 248, ${(0.5 + 0.5 * q).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.6 + 1.4 * q, 0, Math.PI * 2);
+      ctx.fill();
+      // Kilatan terakhir di ujung keruntuhan.
+      if (q > 0.86) {
+        const p = (q - 0.86) / 0.14;
+        ctx.strokeStyle = `rgba(0, 255, 170, ${((1 - p) * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 2.6 - 1.6 * p;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6 + p * 120, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    };
+    const bingkaiRuntuh = () => {
+      if (berhenti) return;
+      const q = Math.min(1, (performance.now() - runtuhRef.current) / T_RUNTUH);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      gambarRuntuh(q, performance.now() - T0);
+      if (q < 1) raf = requestAnimationFrame(bingkaiRuntuh);
+    };
     const mulaiSisa = () => {
       const putar = () => {
         if (berhenti) return;
+        if (runtuhRef.current > 0) {
+          bingkaiRuntuh();
+          return;
+        }
         if (!document.hidden) bingkaiSisa(performance.now() - T0);
         sisaTimer = setTimeout(putar, 110);
       };
@@ -550,6 +639,9 @@ export default function LabsBody() {
   // digeser agar pusat logo tepat di tengah layar), fase 1 logo
   // terakit di tengah, fase 2 logo bergeser ke posisi lockup.
   const [fase, setFase] = useState(0);
+  const [runtuh, setRuntuh] = useState(false);
+  const runtuhRef = useRef(0);
+  const router = useRouter();
   const [dx, setDx] = useState(0);
   const refLogo = useRef<HTMLDivElement>(null);
 
@@ -629,8 +721,8 @@ export default function LabsBody() {
   return (
     <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-5">
       <style>{ANIM_CSS}</style>
-      <LabsLedakan />
-      <div className="relative flex flex-col items-center">
+      <LabsLedakan runtuhRef={runtuhRef} />
+      <div className={`relative flex flex-col items-center${runtuh ? " labs-runtuh-grup" : ""}`}>
       <div
         className="flex items-center"
         style={{ fontSize: "clamp(30px, 8.9vw, 80px)" }}
@@ -702,6 +794,23 @@ export default function LabsBody() {
       </div>
       <Link
         href="/lab"
+        onClick={(e) => {
+          // Transisi Big Crunch (tema user 29 Nov 2026): klik
+          // biasa ditahan dulu 1,5 dtk selama semesta landing
+          // runtuh ke singularitas, lalu navigasi. Klik buka-tab
+          // (ctrl/cmd/shift/tombol lain) dan gerak-terbatas
+          // dibiarkan berperilaku normal.
+          if (runtuh) {
+            e.preventDefault();
+            return;
+          }
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          e.preventDefault();
+          setRuntuh(true);
+          runtuhRef.current = performance.now();
+          window.setTimeout(() => router.push("/lab"), 1500);
+        }}
         className="labs-btn pointer-events-none mt-8 rounded-full border border-accent2/40 px-7 py-3 text-sm font-semibold tracking-[0.08em] text-paper no-underline transition-colors hover:border-accent hover:bg-accent/10 hover:text-accent"
       >
         {t("labs.enter")}
