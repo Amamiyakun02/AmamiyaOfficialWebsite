@@ -150,7 +150,7 @@ function KataRender({
 // (glow menyusut, inti memutih) — lalu MELEDAK: kilatan cincin
 // disusul kisi sel materialisasi (matriks titik, balok dua
 // nada, lalu karakter) yang menyebar radial dari tengah lalu
-// memudar. Isi selnya potongan logo asli (el-a; pilihan user
+// memudar. Isi selnya ketiga potongan logo asli (pilihan user
 // 29 Nov 2026 — sempat "△" sebentar, sebelumnya "#" uji coba;
 // BUKAN kata AMAMIYA). Sekali jalan sesudah halaman dimuat, bukan loop;
 // hormati prefers-reduced-motion.
@@ -167,37 +167,42 @@ function KataRender({
 // ulang hemat 110 mdtk (hanya nebula + bintang) yang ikut
 // berhenti saat tab disembunyikan.
 // Potongan logo asli untuk fase karakter sel (permintaan user
-// 29 Nov 2026: "part dari logo itu saja" — menggantikan glif
-// "△" yang sempat dicoba sesaat sebelumnya, dan "#" uji coba
-// sebelum itu). Yang dipakai elemen atas (el-a): path persis
-// dari SVG logo berkas ini + gradasi lg0-nya. Diprarender
-// SEKALI ke kanvas lepas 192px, lalu tiap sel cukup drawImage
-// (jauh lebih murah daripada mengisi path per sel per bingkai,
-// dan tampil identik di semua perangkat — tanpa bergantung
-// font). Bbox path el-a: x 470..1109, y 288..966.
-let spriteLogo: HTMLCanvasElement | null = null;
-function ambilSpriteLogo(): HTMLCanvasElement {
-  if (spriteLogo) return spriteLogo;
-  const W = 192, H = Math.round((W * 678) / 639);
-  const cv = document.createElement("canvas");
-  cv.width = W;
-  cv.height = H;
-  const g = cv.getContext("2d")!;
-  const s = W / 639;
-  g.scale(s, s);
-  g.translate(-470, -288);
-  const grad = g.createLinearGradient(797, 316, 797, 1028);
-  grad.addColorStop(0, "#00ffaa");
-  grad.addColorStop(1, "#003796");
-  g.fillStyle = grad;
-  g.fill(
-    new Path2D(
-      "M470,845 L793,288 L1109,814 L999,966 L939,853 Z M650,732 L882,741 L932,739 L785,499 Z",
-    ),
-    "evenodd",
-  );
-  spriteLogo = cv;
-  return cv;
+// 29 Nov 2026: pakai KETIGA elemen logo — el-a atas, el-b kiri
+// bawah, el-c kanan bawah — bukan satu bentuk saja; sebelumnya
+// sempat el-a saja, "△", dan "#" uji coba). Path + gradasi
+// persis dari SVG logo di berkas ini. Tiap elemen diprarender
+// SEKALI ke kanvas lepas (dimensi terbesar 192px), lalu tiap
+// sel cukup drawImage — murah, dan tampil identik di semua
+// perangkat tanpa bergantung font. Pilihan elemen per sel
+// DETERMINISTIK dari hash(r,c) % 3 (hash yang sama dengan
+// pemilihan bintang): sel yang sama selalu berbentuk sama di
+// semua bingkai sehingga ekspansi tetap konsisten, tidak
+// berkedip acak. Agar rapi, tiap bentuk digambar "contain" di
+// dalam kotak seragam 0,94 x lebar sel, di tengah sel.
+const BAGIAN_LOGO = [
+  { d: "M470,845 L793,288 L1109,814 L999,966 L939,853 Z M650,732 L882,741 L932,739 L785,499 Z", x: 470, y: 288, w: 639, h: 678, gx1: 797, gy1: 316, gx2: 797, gy2: 1028 },
+  { d: "M803,1401 L159,1400 L456,864 L643,883 L575,992 Z M615,1302 L506,1097 L480,1054 L346,1302 Z", x: 159, y: 864, w: 644, h: 537, gx1: 183, gy1: 1387, gx2: 797, gy2: 1028 },
+  { d: "M1120,835 L1441,1401 L828,1401 L751,1232 L879,1237 Z M1128,1047 L1005,1243 L981,1288 L1262,1280 Z", x: 751, y: 835, w: 690, h: 566, gx1: 1414, gy1: 1383, gx2: 797, gy2: 1028 },
+];
+let spriteBagian: HTMLCanvasElement[] | null = null;
+function ambilSpriteBagian(): HTMLCanvasElement[] {
+  if (spriteBagian) return spriteBagian;
+  spriteBagian = BAGIAN_LOGO.map((b) => {
+    const skala = 192 / Math.max(b.w, b.h);
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(b.w * skala);
+    cv.height = Math.round(b.h * skala);
+    const g = cv.getContext("2d")!;
+    g.scale(skala, skala);
+    g.translate(-b.x, -b.y);
+    const grad = g.createLinearGradient(b.gx1, b.gy1, b.gx2, b.gy2);
+    grad.addColorStop(0, "#00ffaa");
+    grad.addColorStop(1, "#003796");
+    g.fillStyle = grad;
+    g.fill(new Path2D(b.d), "evenodd");
+    return cv;
+  });
+  return spriteBagian;
 }
 
 function gambarSel(
@@ -208,6 +213,7 @@ function gambarSel(
   ch: number,
   p: number,
   alpha: number,
+  bentuk: number,
 ) {
   if (p < 0.42) {
     const a =
@@ -246,8 +252,10 @@ function gambarSel(
   if (p >= 0.6) {
     const a = alpha * Math.min(1, (p - 0.6) / 0.24);
     if (a > 0.01) {
-      const spr = ambilSpriteLogo();
-      const w = cw * 0.88, h = (w * 678) / 639;
+      const spr = ambilSpriteBagian()[bentuk];
+      const kotak = cw * 0.94;
+      const k = Math.min(kotak / spr.width, kotak / spr.height);
+      const w = spr.width * k, h = spr.height * k;
       ctx.globalAlpha = a;
       ctx.drawImage(spr, x - w / 2, y - h / 2, w, h);
       ctx.globalAlpha = 1;
@@ -500,10 +508,10 @@ function LabsLedakan() {
               const pf = (t - mulai - DUR) / FADE;
               if (pf >= 1) continue;
               selesai = false;
-              gambarSel(ctx, x, y, CW, CH, 1, 1 - pf);
+              gambarSel(ctx, x, y, CW, CH, 1, 1 - pf, hash(r, c) % 3);
             } else {
               selesai = false;
-              gambarSel(ctx, x, y, CW, CH, p, 1);
+              gambarSel(ctx, x, y, CW, CH, p, 1, hash(r, c) % 3);
             }
           }
         }
