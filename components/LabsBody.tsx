@@ -150,7 +150,8 @@ function KataRender({
 // (glow menyusut, inti memutih) — lalu MELEDAK: kilatan cincin
 // disusul kisi sel materialisasi (matriks titik, balok dua
 // nada, lalu karakter) yang menyebar radial dari tengah lalu
-// memudar. Isi selnya "#" dulu sebagai uji coba (BUKAN kata
+// memudar. Isi selnya "△" (pilihan user 29 Nov 2026: motif
+// segitiga logo; sebelumnya "#" sebagai uji coba) (BUKAN kata
 // AMAMIYA). Sekali jalan sesudah halaman dimuat, bukan loop;
 // hormati prefers-reduced-motion.
 //
@@ -213,7 +214,7 @@ function gambarSel(
     if (a > 0.01) {
       ctx.fillStyle = `rgba(0, 217, 145, ${a.toFixed(3)})`;
       ctx.font = `${Math.round(cw * 0.95)}px monospace`;
-      ctx.fillText("#", x, y + cw * 0.03);
+      ctx.fillText("△", x, y + cw * 0.03);
     }
   }
 }
