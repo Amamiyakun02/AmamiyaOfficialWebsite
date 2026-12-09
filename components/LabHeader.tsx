@@ -16,6 +16,8 @@ import { useLang } from "@/lib/i18n";
 const EXP_TITLES: Record<string, string> = {
   "/lab/logo": "Logo Lab",
   "/lab/genesis-collapse": "Genesis & Collapse",
+  "/lab/database": "Database Lab",
+  "/lab/web-build": "Web Build (Vibe Coding)",
 };
 
 export default function LabHeader() {

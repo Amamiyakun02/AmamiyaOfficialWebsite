@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, FlaskConical } from "lucide-react";
+import { ArrowUpRight, Database, FlaskConical, Hammer } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import SectionTitle from "@/components/SectionTitle";
 
@@ -92,6 +92,68 @@ export default function LabHome() {
               </div>
               <p className="m-0 mt-2 text-[13.5px] leading-[1.6] text-fog">
                 {t("labs.genesisDesc")}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-accent2 transition-colors group-hover:text-accent">
+                {t("labs.open")} <ArrowUpRight size={14} />
+              </span>
+            </Link>
+
+            {/* Eksperimen live: Database Lab */}
+            <Link
+              href="/lab/database"
+              className="group block rounded-2xl border border-line bg-panel p-5 no-underline transition-colors hover:border-accent2"
+            >
+              <div className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-xl bg-ink">
+                <Database
+                  size={52}
+                  className="text-accent2 transition-transform duration-300 group-hover:scale-105"
+                />
+                <span className="font-mono text-[11px] tracking-[0.22em] text-dim">
+                  SQLite · WASM
+                </span>
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <h3 className="m-0 text-[17px] font-bold text-paper">
+                  Database Lab
+                </h3>
+                <span className="inline-flex flex-none items-center gap-1.5 rounded-full border border-accent2/40 px-2.5 py-1 text-[11px] font-semibold text-accent2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  {t("labs.statusLive")}
+                </span>
+              </div>
+              <p className="m-0 mt-2 text-[13.5px] leading-[1.6] text-fog">
+                {t("labs.dbLabDesc")}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-accent2 transition-colors group-hover:text-accent">
+                {t("labs.open")} <ArrowUpRight size={14} />
+              </span>
+            </Link>
+
+            {/* Eksperimen live: Web Build (Vibe Coding) */}
+            <Link
+              href="/lab/web-build"
+              className="group block rounded-2xl border border-line bg-panel p-5 no-underline transition-colors hover:border-accent2"
+            >
+              <div className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-xl bg-ink">
+                <Hammer
+                  size={52}
+                  className="text-accent2 transition-transform duration-300 group-hover:scale-105"
+                />
+                <span className="font-mono text-[11px] tracking-[0.22em] text-dim">
+                  HTML · LABDB
+                </span>
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <h3 className="m-0 text-[17px] font-bold text-paper">
+                  Web Build (Vibe Coding)
+                </h3>
+                <span className="inline-flex flex-none items-center gap-1.5 rounded-full border border-accent2/40 px-2.5 py-1 text-[11px] font-semibold text-accent2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  {t("labs.statusLive")}
+                </span>
+              </div>
+              <p className="m-0 mt-2 text-[13.5px] leading-[1.6] text-fog">
+                {t("labs.webBuildDesc")}
               </p>
               <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-accent2 transition-colors group-hover:text-accent">
                 {t("labs.open")} <ArrowUpRight size={14} />
